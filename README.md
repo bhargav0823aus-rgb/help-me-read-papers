@@ -1,4 +1,4 @@
-# Research Literature Agent
+# Help Me Read Papers
 
 A tool-using AI agent that helps researchers search, screen and summarise academic papers, with a source for every statement.
 
