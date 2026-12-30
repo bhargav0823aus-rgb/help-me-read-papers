@@ -1,40 +1,80 @@
 # Help Me Read Papers
 
-A tool-using AI agent that helps researchers search, screen and summarise academic papers, with a source for every statement.
+An agent that takes a research question, finds papers, screens them against your criteria and fills in an evidence table. Every statement in the table is an exact quote, checked against its source.
 
-> **Status: planned.** This repo holds the design and roadmap. No code or results yet.
+It is meant to give a literature review a head start. It does not replace one, and the results below show why.
 
-## Goal
+## What it does
 
-Take a research question, find relevant open-access papers, screen them against the researcher's inclusion criteria, and produce an evidence table that can be checked line by line.
+```
+question ─► search twice ─► follow shared references ─► screen ─► YOU approve ─► extract quotes ─► check quotes ─► table
+```
 
-## Design
+1. **Searches** [OpenAlex](https://openalex.org), then again with extra words learned from the first results.
+2. **Follows references** that several good papers share, to find work that uses different wording.
+3. **Screens** on your criteria and records a reason for every paper it leaves out.
+4. **Stops and asks you** to approve the shortlist.
+5. **Extracts** the aim, method, finding and limitation as exact quotes, or writes "not stated".
+6. **Checks** each quote against the abstract. One wrong word and it is rejected.
 
-| Tool | Purpose |
-|---|---|
-| `search_papers` | Query open scholarly APIs (OpenAlex, arXiv) |
-| `fetch_paper` | Get metadata and open-access full text |
-| `screen` | Apply the inclusion criteria and record the reason |
-| `extract` | Fill a fixed schema: method, data, findings, limitations |
-| `cite_check` | Confirm that each cited passage exists in the source |
+## Does it work?
 
-The agent loop will be written directly first, so its behaviour is easy to inspect. The tools will then be exposed through a Model Context Protocol (MCP) server for reuse in other clients.
+I picked eight topics, found a published systematic review for each using a fixed rule, and hid that review from the agent. Then I counted how many of the review's own references the agent found.
 
-## Roadmap
+| Topic | One search (100 papers) | Agent, top 100 | Agent, everything it found |
+|---|---|---|---|
+| Greenwashing | 32% | 32% | **60%** |
+| Food waste in households | 25% | 22% | **46%** |
+| Urban green space and mental health | 18% | 25% | **41%** |
+| Microplastics in drinking water | 15% | 19% | **26%** |
+| Machine learning for sepsis | 19% | 12% | **23%** |
+| Telehealth for older adults | 11% | 11% | **14%** |
+| Gamification in education | 2% | 3% | **6%** |
+| Remote work and productivity | 0% | 0% | **2%** |
+| **Average** | **15%** | **15%** | **27%** |
 
-- [ ] Tool functions with typed inputs, tests and rate limiting
-- [ ] Agent loop with step and cost limits
-- [ ] Human approval step after screening
-- [ ] Citation checker that rejects unsupported statements
-- [ ] MCP server and a small REST API
-- [ ] Trace log of every tool call
+What this means:
 
-## Evaluation plan
+- **Following references finds more**, but the agent looks at about 220 papers to do it. Compared at 100 papers each, it is no better than one good search.
+- **It misses most of what experts include.** Never use it as the only search in a systematic review.
+- The lowest scores come partly from the test itself. The rule matched "remote work and productivity" to a review about wellbeing, and "gamification in education" to one about physical education. I kept them rather than choosing topics that look better.
 
-- Screening recall and precision against a published systematic review
-- Share of citations that exist and support the statement
-- Comparison with a single-prompt baseline on accuracy, cost and latency
+**Quote checker:** accepted 1,000 of 1,000 real quotes and rejected 1,000 of 1,000 with one word dropped, swapped or replaced. It proves a quote is real. It cannot tell whether the quote is fair or in context.
 
-## Responsible use
+## Two ways to run the agent
 
-The agent supports a literature review and does not replace one. It uses open-access content, follows API terms, and is not designed for confidential or unpublished material.
+| | Rules (default) | Language model |
+|---|---|---|
+| Decides the next step | a fixed plan | the model |
+| Needs | nothing | any server with an OpenAI-style API |
+| Tested | on the eight topics above | with scripted replies only, not yet with a real model |
+
+Both have the same limits, enforced in code and not in the prompt: only six known actions, a maximum number of steps, your approval before extraction, and quotes that must exist. The [tests](tests/test_reader.py) include a model that asks for a shell command, replies with nonsense and tries to change a number in a quote. All three are refused.
+
+## Run it
+
+It needs Python 3.10 or later and no other packages.
+
+```bash
+pip install -e .[dev]
+python -m pytest                 # 22 tests, no internet needed
+read-papers "how do companies greenwash" --from-year 2015 --must-mention greenwash
+python -m reader.evaluate        # repeats the test above
+```
+
+Reports are saved in `runs/`, with a list of every step taken. To use a language model, set `READER_LLM_URL` and `READER_LLM_MODEL`.
+
+### Use it from an AI app
+
+`read-papers-mcp` is a Model Context Protocol server with three read-only tools: `search_papers`, `paper_evidence` and `check_quote`. Add it to any app that supports MCP:
+
+```json
+{"mcpServers": {"papers": {"command": "read-papers-mcp"}}}
+```
+
+## Limits
+
+- It reads abstracts, not full papers. Many limitations are only stated in the full text.
+- OpenAlex has no abstract for some papers. Those are left out, with that reason recorded.
+- Quotes are chosen by cue words such as "results show", which can pick the wrong sentence.
+- Your question is sent to OpenAlex. Do not include confidential details.

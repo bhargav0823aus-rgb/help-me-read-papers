@@ -1,0 +1,120 @@
+{
+  "topics": [
+    {
+      "topic": "greenwashing",
+      "review": "W3029489574",
+      "title": "Concepts and forms of greenwashing: a systematic review",
+      "year": 2020,
+      "references": 37,
+      "one_search_100": 0.324,
+      "agent_100": 0.324,
+      "agent_all": 0.595,
+      "agent_found": 193,
+      "finished": true,
+      "steps": 7
+    },
+    {
+      "topic": "telehealth for older adults",
+      "review": "W3040316091",
+      "title": "Utilization Barriers and Medical Outcomes Commensurate With the Use of Telehealth Among Older Adults: Systematic Review",
+      "year": 2020,
+      "references": 73,
+      "one_search_100": 0.11,
+      "agent_100": 0.11,
+      "agent_all": 0.137,
+      "agent_found": 173,
+      "finished": true,
+      "steps": 7
+    },
+    {
+      "topic": "gamification in education",
+      "review": "W4295969117",
+      "title": "Gamification in Physical Education: A Systematic Review",
+      "year": 2022,
+      "references": 67,
+      "one_search_100": 0.015,
+      "agent_100": 0.03,
+      "agent_all": 0.06,
+      "agent_found": 209,
+      "finished": true,
+      "steps": 7
+    },
+    {
+      "topic": "urban green space and mental health",
+      "review": "W2128386614",
+      "title": "Mental Health Benefits of Long-Term Exposure to Residential Green and Blue Spaces: A Systematic Review",
+      "year": 2015,
+      "references": 61,
+      "one_search_100": 0.18,
+      "agent_100": 0.246,
+      "agent_all": 0.41,
+      "agent_found": 248,
+      "finished": true,
+      "steps": 7
+    },
+    {
+      "topic": "machine learning for sepsis prediction",
+      "review": "W3171007518",
+      "title": "Early Prediction of Sepsis in the ICU Using Machine Learning: A Systematic Review",
+      "year": 2021,
+      "references": 73,
+      "one_search_100": 0.192,
+      "agent_100": 0.123,
+      "agent_all": 0.233,
+      "agent_found": 183,
+      "finished": true,
+      "steps": 7
+    },
+    {
+      "topic": "food waste in households",
+      "review": "W2791518841",
+      "title": "Food waste matters - A systematic review of household food waste practices and their policy implications",
+      "year": 2018,
+      "references": 102,
+      "one_search_100": 0.245,
+      "agent_100": 0.216,
+      "agent_all": 0.461,
+      "agent_found": 244,
+      "finished": true,
+      "steps": 7
+    },
+    {
+      "topic": "remote work and productivity",
+      "review": "W4296830542",
+      "title": "Working from Home, Telework, and Psychological Wellbeing? A Systematic Review",
+      "year": 2022,
+      "references": 91,
+      "one_search_100": 0.0,
+      "agent_100": 0.0,
+      "agent_all": 0.022,
+      "agent_found": 260,
+      "finished": true,
+      "steps": 7
+    },
+    {
+      "topic": "microplastics in drinking water",
+      "review": "W3045011717",
+      "title": "Microplastic contamination of drinking water: A systematic review",
+      "year": 2020,
+      "references": 91,
+      "one_search_100": 0.154,
+      "agent_100": 0.187,
+      "agent_all": 0.264,
+      "agent_found": 234,
+      "finished": true,
+      "steps": 7
+    }
+  ],
+  "mean_recall": {
+    "one_search_100": 0.152,
+    "agent_100": 0.154,
+    "agent_all": 0.273
+  },
+  "requests_to_openalex": 48,
+  "quote_check": {
+    "real_quotes": 1000,
+    "accepted": 1000,
+    "altered_quotes": 1000,
+    "caught": 1000
+  }
+}
