@@ -130,6 +130,21 @@ def test_ranking():
     assert terms("The studies of cities") == ["city"]
 
 
+def test_command_line_copes_with_names_a_windows_terminal_cannot_print(tmp_path, monkeypatch):
+    import io
+
+    from reader import cli
+    source = FakeSource()
+    source.papers[0].authors = ["Ayşe Yıldız"]
+    screen = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    monkeypatch.setattr(cli, "OpenAlex", lambda: source)
+    monkeypatch.setattr("builtins.input", lambda _: "")
+    monkeypatch.setattr(sys, "stdout", screen)
+    monkeypatch.setattr(sys, "argv", ["read-papers", "do green roofs cool cities", "--out", str(tmp_path)])
+    cli.main()
+    assert "Yıldız" in next(tmp_path.rglob("report.md")).read_text(encoding="utf-8")
+
+
 def test_mcp_messages():
     server = Server(FakeSource())
 

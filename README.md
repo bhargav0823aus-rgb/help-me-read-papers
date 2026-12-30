@@ -57,7 +57,7 @@ It needs Python 3.10 or later and no other packages.
 
 ```bash
 pip install -e .[dev]
-python -m pytest                 # 22 tests, no internet needed
+python -m pytest                 # 23 tests, no internet needed
 read-papers "how do companies greenwash" --from-year 2015 --must-mention greenwash
 python -m reader.evaluate        # repeats the test above
 ```

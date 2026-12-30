@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -32,6 +33,7 @@ def main():
     p.add_argument("--yes", action="store_true", help="approve the shortlist without asking")
     p.add_argument("--out", default="runs")
     a = p.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # names like Yıldız crash some Windows terminals
     criteria = {k: v for k, v in (("from_year", a.from_year), ("to_year", a.to_year), ("must_mention", a.must_mention),
                                   ("must_not_mention", a.must_not_mention)) if v}
     book = Notebook(a.question, criteria)
