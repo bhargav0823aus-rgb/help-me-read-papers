@@ -51,7 +51,7 @@ class Server:
             return None
         if method == "initialize":
             result = {"protocolVersion": VERSION, "capabilities": {"tools": {}},
-                      "serverInfo": {"name": "help-me-read-papers", "version": "0.1.0"}}
+                      "serverInfo": {"name": "literature-review-using-ai-agent", "version": "0.1.0"}}
         elif method == "ping":
             result = {}
         elif method == "tools/list":

@@ -66,7 +66,7 @@ class OpenAlex:
             try:
                 time.sleep(self.pause)
                 self.requests += 1
-                request = urllib.request.Request(full, headers={"User-Agent": "help-me-read-papers/0.1"})
+                request = urllib.request.Request(full, headers={"User-Agent": "literature-review-using-ai-agent/0.1"})
                 with urllib.request.urlopen(request, timeout=30) as r:
                     body = json.load(r)
                 break

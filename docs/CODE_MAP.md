@@ -1,4 +1,4 @@
-# Code map: Help Me Read Papers
+# Code map: Literature Review Using an AI Agent
 
 Every file, class, method and function in this project: what it does, and why it is there.
 

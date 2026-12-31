@@ -1,4 +1,4 @@
-# Help Me Read Papers
+# Literature Review Using an AI Agent
 
 An agent that takes a research question, finds papers, screens them against your criteria and fills in an evidence table. Every statement in the table is an exact quote, checked against its source.
 

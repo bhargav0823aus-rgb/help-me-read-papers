@@ -1,5 +1,5 @@
 [project]
-name = "help-me-read-papers"
+name = "literature-review-using-ai-agent"
 version = "0.1.0"
 description = "An agent that finds, screens and summarises research papers, with an exact quote for every statement"
 requires-python = ">=3.10"
