@@ -33,7 +33,7 @@ Looks up research papers in OpenAlex.
 | [`to_paper()`](../src/reader/papers.py#L44) | Turns a reply from OpenAlex into a Paper | Keeps the rest of the code independent of their format | `OpenAlex.fetch`, `OpenAlex.search` |
 | [`class OpenAlex`](../src/reader/papers.py#L55) | Sends requests and saves every reply | A repeated question costs nothing | `Server.__init__` in mcp.py, `main` in cli.py, `main` in evaluate.py |
 | [`.__init__()`](../src/reader/papers.py#L56) | Sets the folder for saved replies and the pause between requests | Polite to a free service | runs when you create one |
-| [`._get()`](../src/reader/papers.py#L59) | Fetches one page, trying again if the service is busy | The only place that uses the internet | `.search()`, `.fetch()` |
+| [`._get()`](../src/reader/papers.py#L59) | Fetches one page, trying again if the service is busy | The only place that contacts OpenAlex. Every reply is saved, so nothing is asked twice | `.search()`, `.fetch()` |
 | [`.search()`](../src/reader/papers.py#L81) | Finds papers for a query | Can be limited to papers before a certain year | any code that has one |
 | [`.fetch()`](../src/reader/papers.py#L87) | Gets papers by their numbers | Used for following references | any code that has one |
 
@@ -65,7 +65,7 @@ The only things the agent is allowed to do.
 
 | Name | What it does | Why it is there | Used by |
 |---|---|---|---|
-| [`class Notebook`](../src/reader/tools.py#L11) | Holds the papers, decisions, quotes and steps so far | Every tool reads from it and writes to it, so nothing gets lost | `main` in cli.py, `main` in evaluate.py |
+| [`class Notebook`](../src/reader/tools.py#L11) | Holds the papers, screening decisions, approvals and quotes so far | Every tool reads from it and writes to it, so nothing gets lost | `main` in cli.py, `main` in evaluate.py |
 | [`class ToolError`](../src/reader/tools.py#L22) | An action that was refused, with a reason | The agent can read the reason and try again | `LLMPlanner.next` in agent.py, `Tools.ask_approval`, `Tools.extract`, `Tools.finish` and 4 more |
 | [`class Tools`](../src/reader/tools.py#L26) | The six actions and their limits | The limits are in code, so no model can talk its way past them | `main` in cli.py, `main` in evaluate.py |
 | [`.__init__()`](../src/reader/tools.py#L27) | Connects the source, the notebook and the person | Tests can use a made-up source | runs when you create one |
@@ -76,7 +76,7 @@ The only things the agent is allowed to do.
 | [`.follow_references()`](../src/reader/tools.py#L67) | Adds papers that several good results cite | Action 2: finds work that uses other words | any code that has one |
 | [`.screen()`](../src/reader/tools.py#L73) | Applies your criteria and records a reason for each paper | Action 3. You can see why every paper was kept or left out | any code that has one |
 | [`._decide()`](../src/reader/tools.py#L85) | Judges one paper against the criteria | Returns yes or no, with the reason | `.screen()` |
-| [`.ask_approval()`](../src/reader/tools.py#L100) | Shows you the shortlist and waits for your answer | Action 4. Nothing continues until a person has agreed | any code that has one |
+| [`.ask_approval()`](../src/reader/tools.py#L100) | Shows you the shortlist and records which papers you keep | Action 4. Taking quotes is refused until this has happened | any code that has one |
 | [`.extract()`](../src/reader/tools.py#L108) | Takes exact quotes from each approved paper and fills in the evidence table | Action 5. It works only on papers that you approved | any code that has one |
 | [`.finish()`](../src/reader/tools.py#L117) | Checks every final quote and ends the work | Action 6: one bad quote rejects the answer | any code that has one |
 
