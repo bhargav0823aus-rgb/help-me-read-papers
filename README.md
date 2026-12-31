@@ -51,6 +51,12 @@ What this means:
 
 Both have the same limits, enforced in code and not in the prompt: only six known actions, a maximum number of steps, your approval before extraction, and quotes that must exist. The [tests](tests/test_reader.py) include a model that asks for a shell command, replies with nonsense and tries to change a number in a quote. All three are refused.
 
+## Code map
+
+![Every file and function](docs/code-map.png)
+
+Each box is a file. Orange boxes are the ones you run, and arrows show which file uses which. **[Read the full guide](docs/CODE_MAP.md)** for what each of the 54 functions, classes and methods does, why it is there, and what uses it.
+
 ## Run it
 
 It needs Python 3.10 or later and no other packages.
