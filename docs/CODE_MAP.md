@@ -27,15 +27,15 @@ Looks up research papers in OpenAlex.
 | Name | What it does | Why it is there | Used by |
 |---|---|---|---|
 | [`class Paper`](../src/reader/papers.py#L18) | One paper: title, year, abstract, authors and references | Everything the agent knows about a paper | `to_paper` |
-| [`.text()`](../src/reader/papers.py#L29) | The title and abstract together | Used for ranking and for checking quotes |  |
-| [`.short_cite()`](../src/reader/papers.py#L32) | Writes "Lee et al. (2020)" | Used in the report |  |
+| [`.text()`](../src/reader/papers.py#L29) | The title and abstract together | Used for ranking and for checking quotes | any code that has one |
+| [`.short_cite()`](../src/reader/papers.py#L32) | Writes "Lee et al. (2020)" | Used in the report | any code that has one |
 | [`rebuild_abstract()`](../src/reader/papers.py#L38) | Puts an abstract back in order | OpenAlex stores words with their positions | `to_paper` |
 | [`to_paper()`](../src/reader/papers.py#L44) | Turns a reply from OpenAlex into a Paper | Keeps the rest of the code independent of their format | `OpenAlex.fetch`, `OpenAlex.search` |
 | [`class OpenAlex`](../src/reader/papers.py#L55) | Sends requests and saves every reply | A repeated question costs nothing | `Server.__init__` in mcp.py, `main` in cli.py, `main` in evaluate.py |
-| [`.__init__()`](../src/reader/papers.py#L56) | Sets the folder for saved replies and the pause between requests | Polite to a free service |  |
-| [`._get()`](../src/reader/papers.py#L59) | Fetches one page, trying again if the service is busy | The only place that uses the internet |  |
-| [`.search()`](../src/reader/papers.py#L81) | Finds papers for a query | Can be limited to papers before a certain year |  |
-| [`.fetch()`](../src/reader/papers.py#L87) | Gets papers by their numbers | Used for following references |  |
+| [`.__init__()`](../src/reader/papers.py#L56) | Sets the folder for saved replies and the pause between requests | Polite to a free service | runs when you create one |
+| [`._get()`](../src/reader/papers.py#L59) | Fetches one page, trying again if the service is busy | The only place that uses the internet | `.search()`, `.fetch()` |
+| [`.search()`](../src/reader/papers.py#L81) | Finds papers for a query | Can be limited to papers before a certain year | any code that has one |
+| [`.fetch()`](../src/reader/papers.py#L87) | Gets papers by their numbers | Used for following references | any code that has one |
 
 ## rank.py
 
@@ -44,7 +44,7 @@ Decides which papers fit a question best.
 | Name | What it does | Why it is there | Used by |
 |---|---|---|---|
 | [`terms()`](../src/reader/rank.py#L11) | Splits text into simple word stems | "Studies" and "study" should match | `RulePlanner.next` in agent.py, `bm25`, `distinctive_terms` |
-| [`bm25()`](../src/reader/rank.py#L16) | Scores texts against a question | The standard formula for keyword search | `RulePlanner.next` in agent.py, `Server.call` in mcp.py, `Tools.ranked` in tools.py, `Tools.screen` in tools.py |
+| [`bm25()`](../src/reader/rank.py#L16) | Scores texts against a question | The standard formula for keyword search | `RulePlanner.next` in agent.py, `Server.call` in mcp.py, `Tools.ranked` in tools.py, `Tools.screen` in tools.py and 1 more |
 | [`fuse()`](../src/reader/rank.py#L27) | Combines several rankings | Mixes "matches the words" with "often cited by good results" | `Tools.screen` in tools.py |
 | [`distinctive_terms()`](../src/reader/rank.py#L36) | Finds words that good results share but the question lacks | Makes a better second search | `RulePlanner.next` in agent.py |
 
@@ -66,19 +66,19 @@ The only things the agent is allowed to do.
 | Name | What it does | Why it is there | Used by |
 |---|---|---|---|
 | [`class Notebook`](../src/reader/tools.py#L11) | Everything found so far | Shared by all the tools | `main` in cli.py, `main` in evaluate.py |
-| [`class ToolError`](../src/reader/tools.py#L22) | An action that was refused, with a reason | The agent can read the reason and try again | `LLMPlanner.next` in agent.py, `Tools.ask_approval`, `Tools.extract`, `Tools.finish` |
+| [`class ToolError`](../src/reader/tools.py#L22) | An action that was refused, with a reason | The agent can read the reason and try again | `LLMPlanner.next` in agent.py, `Tools.ask_approval`, `Tools.extract`, `Tools.finish` and 4 more |
 | [`class Tools`](../src/reader/tools.py#L26) | The six actions and their limits | The limits are in code, so no model can talk its way past them | `main` in cli.py, `main` in evaluate.py |
-| [`.__init__()`](../src/reader/tools.py#L27) | Connects the source, the notebook and the person | Tests can use a made-up source |  |
-| [`.run()`](../src/reader/tools.py#L39) | Checks the name and inputs of an action, then runs it | The only way in |  |
-| [`._add()`](../src/reader/tools.py#L50) | Adds new papers to the notebook | Skips papers that are already there |  |
-| [`.ranked()`](../src/reader/tools.py#L55) | Lists the papers by how well they match | Used by two of the actions |  |
-| [`.search()`](../src/reader/tools.py#L60) | Searches for papers | Action 1 |  |
-| [`.follow_references()`](../src/reader/tools.py#L67) | Adds papers that several good results cite | Action 2: finds work that uses other words |  |
-| [`.screen()`](../src/reader/tools.py#L73) | Applies your criteria and records a reason for each paper | Action 3 |  |
-| [`._decide()`](../src/reader/tools.py#L85) | Judges one paper against the criteria | Returns yes or no, with the reason |  |
-| [`.ask_approval()`](../src/reader/tools.py#L100) | Shows you the shortlist | Action 4: nothing continues without a person |  |
-| [`.extract()`](../src/reader/tools.py#L108) | Fills in the evidence table | Action 5 |  |
-| [`.finish()`](../src/reader/tools.py#L117) | Checks every final quote and ends the work | Action 6: one bad quote rejects the answer |  |
+| [`.__init__()`](../src/reader/tools.py#L27) | Connects the source, the notebook and the person | Tests can use a made-up source | runs when you create one |
+| [`.run()`](../src/reader/tools.py#L39) | Checks the name and inputs of an action, then runs it | The only way in | any code that has one |
+| [`._add()`](../src/reader/tools.py#L50) | Adds new papers to the notebook | Skips papers that are already there | `.search()`, `.follow_references()` |
+| [`.ranked()`](../src/reader/tools.py#L55) | Lists the papers by how well they match | Used by two of the actions | `.follow_references()`, `.screen()` |
+| [`.search()`](../src/reader/tools.py#L60) | Searches for papers | Action 1 | any code that has one |
+| [`.follow_references()`](../src/reader/tools.py#L67) | Adds papers that several good results cite | Action 2: finds work that uses other words | any code that has one |
+| [`.screen()`](../src/reader/tools.py#L73) | Applies your criteria and records a reason for each paper | Action 3 | any code that has one |
+| [`._decide()`](../src/reader/tools.py#L85) | Judges one paper against the criteria | Returns yes or no, with the reason | `.screen()` |
+| [`.ask_approval()`](../src/reader/tools.py#L100) | Shows you the shortlist | Action 4: nothing continues without a person | any code that has one |
+| [`.extract()`](../src/reader/tools.py#L108) | Fills in the evidence table | Action 5 | any code that has one |
+| [`.finish()`](../src/reader/tools.py#L117) | Checks every final quote and ends the work | Action 6: one bad quote rejects the answer | any code that has one |
 
 ## agent.py
 
@@ -87,11 +87,11 @@ Decides what to do next, again and again.
 | Name | What it does | Why it is there | Used by |
 |---|---|---|---|
 | [`class RulePlanner`](../src/reader/agent.py#L17) | Follows a fixed plan, with no language model | Works for everyone, at no cost | `main` in cli.py, `main` in evaluate.py |
-| [`.__init__()`](../src/reader/agent.py#L18) | Sets the length of the shortlist | You can change it on the command line |  |
-| [`.next()`](../src/reader/agent.py#L21) | Chooses the next action from what has been done | Search, search again, follow references, screen and so on |  |
+| [`.__init__()`](../src/reader/agent.py#L18) | Sets the length of the shortlist | You can change it on the command line | runs when you create one |
+| [`.next()`](../src/reader/agent.py#L21) | Chooses the next action from what has been done | Search, search again, follow references, screen and so on | any code that has one |
 | [`class LLMPlanner`](../src/reader/agent.py#L47) | Lets a language model choose the next action | Optional | `main` in cli.py |
-| [`.__init__()`](../src/reader/agent.py#L50) | Writes the instructions for the model | Lists the tools and the rules |  |
-| [`.next()`](../src/reader/agent.py#L55) | Asks the model and reads its reply | A muddled reply becomes an error it can recover from |  |
+| [`.__init__()`](../src/reader/agent.py#L50) | Writes the instructions for the model | Lists the tools and the rules | runs when you create one |
+| [`.next()`](../src/reader/agent.py#L55) | Asks the model and reads its reply | A muddled reply becomes an error it can recover from | any code that has one |
 | [`call_model()`](../src/reader/agent.py#L67) | Sends the messages to a language model | Works with any server in the common format | `LLMPlanner.__init__` |
 | [`run()`](../src/reader/agent.py#L78) | The loop: choose, act, record | Stops at a step limit, so it can never run forever | `main` in cli.py, `main` in evaluate.py |
 
@@ -121,9 +121,9 @@ Lets AI apps use the paper tools.
 |---|---|---|---|
 | [`schema()`](../src/reader/mcp.py#L15) | Describes the inputs of a tool | AI apps need this to know how to call it | the tests, or you |
 | [`class Server`](../src/reader/mcp.py#L30) | Answers messages from an AI app | Offers three read-only tools | `main` |
-| [`.__init__()`](../src/reader/mcp.py#L31) | Connects to OpenAlex | Tests can use a made-up source |  |
-| [`.call()`](../src/reader/mcp.py#L34) | Runs one tool | Search, get evidence or check a quote |  |
-| [`.handle()`](../src/reader/mcp.py#L47) | Reads one message and writes the reply | Follows the Model Context Protocol |  |
+| [`.__init__()`](../src/reader/mcp.py#L31) | Connects to OpenAlex | Tests can use a made-up source | runs when you create one |
+| [`.call()`](../src/reader/mcp.py#L34) | Runs one tool | Search, get evidence or check a quote | `.handle()` |
+| [`.handle()`](../src/reader/mcp.py#L47) | Reads one message and writes the reply | Follows the Model Context Protocol | any code that has one |
 | [`main()`](../src/reader/mcp.py#L77) | Reads messages line by line and answers them | Started by the AI app | you, from the command line |
 
 ## evaluate.py
