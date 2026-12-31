@@ -6,9 +6,7 @@ It is meant to give a literature review a head start. It does not replace one, a
 
 ## What it does
 
-```
-question ─► search twice ─► follow shared references ─► screen ─► YOU approve ─► extract quotes ─► check quotes ─► table
-```
+![From a question to an evidence table](images/how-it-works.png)
 
 1. **Searches** [OpenAlex](https://openalex.org), then again with extra words learned from the first results.
 2. **Follows references** that several good papers share, to find work that uses different wording.
